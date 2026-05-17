@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisteriaCloud Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-wrap">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="app-name" onclick="openPopup('about')">🌸 VISTERIACLOUD PRO</div>
+        <div class="nav-tabs">
+            <button class="nav-tab picked" onclick="goToTab('overview', this)">📊 Overview</button>
+            <button class="nav-tab" onclick="goToTab('details', this)">🌡️ Details</button>
+            <button class="nav-tab" onclick="goToTab('hourly', this)">⏰ Hourly</button>
+            <button class="nav-tab" onclick="goToTab('weekly', this)">📅 Weekly</button>
+        </div>
+    </div>
+
+    <!-- INFO STRIP -->
+    <div class="info-strip">
+        <div class="city-name" id="cityName" onclick="openPopup('map')">
+            📡 Finding your location...
+        </div>
+        <div class="clock" id="clock" onclick="openPopup('time')">🕐 --:--:--</div>
+        <button class="unit-toggle" id="unitToggle" onclick="toggleUnit()">Switch to °F</button>
+        <button class="reload-btn" id="reloadBtn" onclick="reloadWeather()">🔄 Refresh</button>
+        <div class="update-time" id="updateTime">Updated: --</div>
+    </div>
+
+    <div class="content-area">
+
+        <div class="spinner" id="spinner">🌸 Loading your weather...</div>
+        <div class="error-note gone" id="errorNote"></div>
+
+        <div class="gone" id="allContent">
+
+            <!-- ══════ OVERVIEW TAB ══════ -->
+            <div class="tab-page showing" id="overview">
+
+                <div class="part-title">▸ Right Now</div>
+                <div class="box big-weather" onclick="openPopup('current')">
+                    <div class="big-weather-badge" id="weatherBadge">LIVE</div>
+                    <div class="weather-emoji" id="weatherEmoji"></div>
+                    <div class="big-temp" id="bigTemp"></div>
+                    <div class="weather-word" id="weatherWord"></div>
+                    <div class="feels-line" id="feelsLine"></div>
+                    <div class="weather-action-strip" onclick="event.stopPropagation()">
+                        <button class="w-action-btn"
+                            onclick="goToTab('hourly', document.querySelectorAll('.nav-tab')[2])">
+                            ⏰ See Hourly
+                        </button>
+                        <button class="w-action-btn"
+                            onclick="goToTab('weekly', document.querySelectorAll('.nav-tab')[3])">
+                            📅 See Week
+                        </button>
+                        <button class="w-action-btn" onclick="shareWeather()">📤 Share</button>
+                        <button class="w-action-btn" onclick="openPopup('dressing')">
+                            👗 What to Wear
+                        </button>
+                    </div>
+                    <div class="click-hint">▸ TAP CARD FOR FULL DETAILS</div>
+                </div>
+
+                <div class="part-title">▸ Quick Look</div>
+                <div class="four-boxes">
+
+                    <div class="mini-box" onclick="flipBox(this, 'humidity')">
+                        <span class="mini-badge badge-good" id="humidBadge">GOOD</span>
+                        <div class="mini-icon">💧</div>
+                        <div class="mini-name">Humidity</div>
+                        <div class="mini-number" id="humidVal">--</div>
+                        <div class="mini-bar">
+                            <div class="mini-bar-fill" id="humidBar" style="width:0%"></div>
+                        </div>
+                        <div class="mini-tip" id="humidTip">
+                            Comfortable range is 30–60%. High humidity makes it feel hotter
+                            and can cause discomfort.
+                            <span class="tip-link"
+                                onclick="event.stopPropagation();
+                                         goToTab('details', document.querySelectorAll('.nav-tab')[1])">
+                                → See full details
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mini-box" onclick="flipBox(this, 'wind')">
+                        <span class="mini-badge badge-good" id="windBadge">LIGHT</span>
+                        <div class="mini-icon">💨</div>
+                        <div class="mini-name">Wind</div>
+                        <div class="mini-number" id="windVal">--</div>
+                        <div class="mini-bar">
+                            <div class="mini-bar-fill" id="windBar" style="width:0%"></div>
+                        </div>
+                        <div class="mini-tip" id="windTip">
+                            Light under 20 km/h · Strong over 40 km/h · Storm over 100 km/h.
+                            Wind direction can shift temperature perception significantly.
+                            <span class="tip-link"
+                                onclick="event.stopPropagation();
+                                         goToTab('details', document.querySelectorAll('.nav-tab')[1])">
+                                → See wind direction
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mini-box" onclick="flipBox(this, 'visibility')">
+                        <span class="mini-badge badge-good" id="visBadge">CLEAR</span>
+                        <div class="mini-icon">👁️</div>
+                        <div class="mini-name">Visibility</div>
+                        <div class="mini-number" id="visVal">--</div>
+                        <div class="mini-bar">
+                            <div class="mini-bar-fill" id="visBar" style="width:0%"></div>
+                        </div>
+                        <div class="mini-tip" id="visTip">
+                            Excellent above 10 km · Good 5–10 km · Poor below 5 km.
+                            Low visibility may affect driving and aviation safety.
+                            <span class="tip-link"
+                                onclick="event.stopPropagation(); openPopup('vis')">
+                                → Driving tip
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mini-box" onclick="flipBox(this, 'pressure')">
+                        <span class="mini-badge badge-good" id="pressBadge">NORMAL</span>
+                        <div class="mini-icon">🌡️</div>
+                        <div class="mini-name">Pressure</div>
+                        <div class="mini-number" id="pressVal">--</div>
+                        <div class="mini-bar">
+                            <div class="mini-bar-fill" id="pressBar" style="width:0%"></div>
+                        </div>
+                        <div class="mini-tip" id="pressTip">
+                            High pressure (above 1020 hPa) generally means clear, stable weather.
+                            Low pressure (below 1000 hPa) often brings clouds and storms.
+                            <span class="tip-link"
+                                onclick="event.stopPropagation(); openPopup('pressure')">
+                                → Learn more
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="part-title">▸ Sun Today</div>
+                <div class="box sun-row">
+                    <div class="sun-block" onclick="openPopup('sunrise')">
+                        <div class="sun-emoji">🌅</div>
+                        <div class="sun-word">Sunrise</div>
+                        <div class="sun-clock" id="sunriseTime">--:--</div>
+                    </div>
+                    <div class="sun-divider">
+                        <div class="sun-arc-label">DAYLIGHT</div>
+                        <div class="daylight-pill" id="daylightPill"
+                             onclick="openPopup('daylight')">-- hrs</div>
+                        <div class="sun-arc-label">TAP TO EXPLORE</div>
+                    </div>
+                    <div class="sun-block" onclick="openPopup('sunset')">
+                        <div class="sun-emoji">🌇</div>
+                        <div class="sun-word">Sunset</div>
+                        <div class="sun-clock" id="sunsetTime">--:--</div>
+                    </div>
+                </div>
+
+                <div class="part-title">▸ Quick Actions</div>
+                <div class="quick-actions-row">
+                    <div class="qa-card"
+                         onclick="goToTab('hourly', document.querySelectorAll('.nav-tab')[2])">
+                        <div class="qa-icon">⏰</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Hourly Forecast</div>
+                            <div class="qa-sub">NEXT 24 HOURS</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card"
+                         onclick="goToTab('weekly', document.querySelectorAll('.nav-tab')[3])">
+                        <div class="qa-icon">📅</div>
+                        <div class="qa-text">
+                            <div class="qa-title">7-Day Forecast</div>
+                            <div class="qa-sub">THIS WEEK</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card" onclick="openPopup('dressing')">
+                        <div class="qa-icon">👗</div>
+                        <div class="qa-text">
+                            <div class="qa-title">What to Wear</div>
+                            <div class="qa-sub">CLOTHING TIPS</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card" onclick="openPopup('map')">
+                        <div class="qa-icon">🗺️</div>
+                        <div class="qa-text">
+                            <div class="qa-title">View on Map</div>
+                            <div class="qa-sub">LOCATION INFO</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                </div>
+
+            </div><!-- end overview -->
+
+            <!-- ══════ DETAILS TAB ══════ -->
+            <div class="tab-page" id="details">
+
+                <div class="part-title">▸ Full Conditions</div>
+                <div class="box">
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">🌡️ Temp Range</div>
+                        <div class="detail-right" id="tempRange">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        Today's recorded low to high temperature spread. A wide range suggests
+                        unstable or changeable weather conditions throughout the day.
+                        <br><br>
+                        <a onclick="goToTab('hourly', document.querySelectorAll('.nav-tab')[2]);
+                                    event.preventDefault();" href="#">
+                            → See hour-by-hour temperatures
+                        </a>
+                    </div>
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">💧 Dew Point</div>
+                        <div class="detail-right" id="dewPointVal">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        The dew point is the temperature at which air becomes saturated with
+                        moisture. <strong>Below 10°C</strong> feels dry,
+                        <strong>10–16°C</strong> is comfortable,
+                        <strong>above 20°C</strong> feels muggy and oppressive.
+                    </div>
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">☁️ Cloud Cover</div>
+                        <div class="detail-right" id="cloudVal">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        Percentage of the sky covered by clouds.
+                        <strong>0–30%</strong> is mostly clear,
+                        <strong>30–70%</strong> is partly cloudy,
+                        <strong>70–100%</strong> is overcast.
+                        High cloud cover blocks UV rays and sunlight.
+                        <br><br>
+                        <a href="https://www.weather.gov/jetstream/clouds"
+                           target="_blank" rel="noopener">
+                            → Learn about cloud types
+                        </a>
+                    </div>
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">🧭 Wind Direction</div>
+                        <div class="detail-right" id="windDirVal">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        Wind direction indicates where the wind is coming <em>from</em>.
+                        A North wind blows from north toward south. Wind direction affects
+                        temperature: cold polar winds from the north, warmer tropical air
+                        from the south.
+                    </div>
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">🌊 Sea Level Pressure</div>
+                        <div class="detail-right" id="seaVal">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        Atmospheric pressure adjusted to sea level. Standard is
+                        <strong>1013.25 hPa</strong>. Rising pressure often signals
+                        improving weather. Falling pressure can indicate an approaching storm.
+                        <br><br>
+                        <a onclick="openPopup('pressure'); event.preventDefault();" href="#">
+                            → Detailed pressure info
+                        </a>
+                    </div>
+
+                    <div class="detail-line" onclick="toggleDetail(this)">
+                        <div class="detail-left">🌧️ Rain Last Hour</div>
+                        <div class="detail-right" id="rainVal">--</div>
+                        <div class="detail-arrow">›</div>
+                    </div>
+                    <div class="detail-expand">
+                        Precipitation volume recorded in the past hour in millimetres.
+                        <strong>0.1–2 mm</strong> is light drizzle,
+                        <strong>2–10 mm</strong> is moderate rain,
+                        <strong>above 10 mm</strong> is heavy rain.
+                        Flash flood risk above 30 mm/hour.
+                    </div>
+
+                </div>
+
+                <div class="part-title">▸ Air Quality Index</div>
+                <div class="aqi-card" onclick="openPopup('aqi')">
+                    <div class="aqi-header">
+                        <div class="aqi-title">🌬️ Air Quality — Tap for breakdown</div>
+                        <div class="aqi-chip" id="aqiChip">Loading...</div>
+                    </div>
+                    <div class="aqi-scale">
+                        <div class="aqi-seg" style="background:#6ddc82;" title="Good"></div>
+                        <div class="aqi-seg" style="background:#ffc850;" title="Moderate"></div>
+                        <div class="aqi-seg" style="background:#ff9950;"
+                             title="Unhealthy for Sensitive"></div>
+                        <div class="aqi-seg" style="background:#ff6464;" title="Unhealthy"></div>
+                        <div class="aqi-seg" style="background:#b060c0;"
+                             title="Very Unhealthy"></div>
+                        <div class="aqi-seg" style="background:#960000;" title="Hazardous"></div>
+                    </div>
+                    <div class="aqi-labels">
+                        <span>Good</span><span>Moderate</span><span>Sensitive</span>
+                        <span>Unhealthy</span><span>Very Bad</span><span>Hazardous</span>
+                    </div>
+                </div>
+
+                <div class="part-title">▸ Explore More</div>
+                <div class="quick-actions-row">
+                    <div class="qa-card" onclick="openPopup('current')">
+                        <div class="qa-icon">📊</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Current Summary</div>
+                            <div class="qa-sub">FULL OVERVIEW</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card"
+                         onclick="goToTab('overview', document.querySelectorAll('.nav-tab')[0])">
+                        <div class="qa-icon">🔙</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Back to Overview</div>
+                            <div class="qa-sub">MAIN SCREEN</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                </div>
+
+            </div><!-- end details -->
+
+            <!-- ══════ HOURLY TAB ══════ -->
+            <div class="tab-page" id="hourly">
+
+                <div class="part-title">▸ Temperature Trend</div>
+                <div class="box" style="padding: 20px;">
+                    <div class="chart-wrap">
+                        <svg class="chart-svg" id="tempChart"
+                             viewBox="0 0 800 120" preserveAspectRatio="none"></svg>
+                    </div>
+                    <div style="font-size:10px; color:rgba(160,212,255,0.5); font-weight:bold;
+                                text-align:center; letter-spacing:2px; margin-top:8px;">
+                        TEMPERATURE CURVE — NEXT 24 HRS
+                    </div>
+                </div>
+
+                <div class="part-title">▸ Next 24 Hours</div>
+                <div class="box">
+                    <div class="hour-row" id="hourRow"></div>
+                </div>
+
+                <div class="part-title">▸ Go To</div>
+                <div class="quick-actions-row">
+                    <div class="qa-card"
+                         onclick="goToTab('overview', document.querySelectorAll('.nav-tab')[0])">
+                        <div class="qa-icon">📊</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Overview</div>
+                            <div class="qa-sub">MAIN SCREEN</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card"
+                         onclick="goToTab('weekly', document.querySelectorAll('.nav-tab')[3])">
+                        <div class="qa-icon">📅</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Weekly View</div>
+                            <div class="qa-sub">7 DAYS</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                </div>
+
+            </div><!-- end hourly -->
+
+            <!-- ══════ WEEKLY TAB ══════ -->
+            <div class="tab-page" id="weekly">
+
+                <div class="part-title">▸ This Week — Tap a Day</div>
+                <div id="weekList"></div>
+
+                <div class="part-title">▸ Go To</div>
+                <div class="quick-actions-row">
+                    <div class="qa-card"
+                         onclick="goToTab('overview', document.querySelectorAll('.nav-tab')[0])">
+                        <div class="qa-icon">📊</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Overview</div>
+                            <div class="qa-sub">MAIN SCREEN</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                    <div class="qa-card"
+                         onclick="goToTab('hourly', document.querySelectorAll('.nav-tab')[2])">
+                        <div class="qa-icon">⏰</div>
+                        <div class="qa-text">
+                            <div class="qa-title">Hourly View</div>
+                            <div class="qa-sub">24 HOURS</div>
+                        </div>
+                        <div class="qa-arrow">›</div>
+                    </div>
+                </div>
+
+            </div><!-- end weekly -->
+
+        </div><!-- end allContent -->
+    </div><!-- end content-area -->
+
+    <!-- ══════ POPUP ══════ -->
+    <div class="popup-bg" id="popupBg" onclick="handlePopupBgClick(event)">
+        <div class="popup-box">
+            <button class="popup-close" onclick="closePopup()">✕</button>
+            <div class="popup-heading" id="popupHeading"></div>
+            <div id="popupBody"></div>
+        </div>
+    </div>
+
+    <!-- ══════ TOAST ══════ -->
+    <div class="toast" id="toast"></div>
+
+    <div class="bottom-strip">
+        <span>VisteriaCloud Pro — Real Time Weather</span>
+        <a class="footer-link" onclick="openPopup('about')">ℹ️ About</a>
+        <a class="footer-link" onclick="openPopup('privacy')">🔒 Privacy</a>
+        <a class="footer-link" onclick="shareWeather()">📤 Share</a>
+        <a class="footer-link" onclick="reloadWeather()">🔄 Refresh Data</a>
+    </div>
+
+</div><!-- end page-wrap -->
+
+<!-- JS FILES — ORDER MATTERS -->
+<script src="app.js"></script>
+<script src="config.js"></script>
+<script src="helpers.js"></script>
+<script src="ui.js"></script>
+<script src="weather.js"></script>
+
+</body>
+</html>
